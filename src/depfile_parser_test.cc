@@ -423,3 +423,95 @@ TEST_F(DepfileParserTest, MissingColon) {
   EXPECT_FALSE(Parse("foo.o foo.c\n", &err));
   EXPECT_EQ("expected ':' in depfile", err);
 }
+
+TEST_F(DepfileParserTest, Comment) {
+  // The file contains commented out lines only.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "# A comment.\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(0u, parser_.outs_.size());
+  EXPECT_EQ(0u, parser_.ins_.size());
+}
+
+TEST_F(DepfileParserTest, CommentWithRule) {
+  // The file contains a commented out line before a rule.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "# A comment.\n"
+                    "program.o: program.cc program.h\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(1u, parser_.outs_.size());
+  EXPECT_EQ("program.o", parser_.outs_[0].AsString());
+  EXPECT_EQ(2u, parser_.ins_.size());
+  EXPECT_EQ("program.cc", parser_.ins_[0].AsString());
+  EXPECT_EQ("program.h", parser_.ins_[1].AsString());
+}
+
+TEST_F(DepfileParserTest, RuleWithComment) {
+  // The file contains a commented out line before a rule.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "program.o: program.cc program.h # library.h\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(1u, parser_.outs_.size());
+  EXPECT_EQ("program.o", parser_.outs_[0].AsString());
+  EXPECT_EQ(2u, parser_.ins_.size());
+  EXPECT_EQ("program.cc", parser_.ins_[0].AsString());
+  EXPECT_EQ("program.h", parser_.ins_[1].AsString());
+}
+
+TEST_F(DepfileParserTest, CommentIgnoreRule) {
+  // The file contains a commented out rule.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "#program.o: program.cc program.h\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(0u, parser_.outs_.size());
+  EXPECT_EQ(0u, parser_.ins_.size());
+}
+
+TEST_F(DepfileParserTest, CommentEol) {
+  // The file contains a comment with no content followed by a rule.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "#\n"
+                    "program.o: program.cc program.h\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(1u, parser_.outs_.size());
+  EXPECT_EQ("program.o", parser_.outs_[0].AsString());
+  EXPECT_EQ(2u, parser_.ins_.size());
+  EXPECT_EQ("program.cc", parser_.ins_[0].AsString());
+  EXPECT_EQ("program.h", parser_.ins_[1].AsString());
+}
+
+TEST_F(DepfileParserTest, CommentContinuationLF) {
+  // The file contains a commented out rule spanning multiple lines.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "#\\\n"
+                    "program.o: program.cc\\\n"
+                    "program.h\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(0u, parser_.outs_.size());
+  EXPECT_EQ(0u, parser_.ins_.size());
+}
+
+TEST_F(DepfileParserTest, CommentContinuationCRLF) {
+  // The file contains a commented out rule spanning multiple lines.
+  string err;
+  EXPECT_TRUE(Parse(
+                    "#\\\r\n"
+                    "program.o: program.cc\\\r\n"
+                    "program.h\r\n",
+                    &err));
+  ASSERT_EQ("", err);
+  ASSERT_EQ(0u, parser_.outs_.size());
+  EXPECT_EQ(0u, parser_.ins_.size());
+}

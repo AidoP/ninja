@@ -69,44 +69,42 @@ bool DepfileParser::Parse(string* content, string* err) {
       
     {
       unsigned char yych;
-      static const unsigned char yybm[] = {
-          0,   0,   0,   0,   0,   0,   0,   0, 
-          0,   0,   0,   0,   0,   0,   0,   0, 
-          0,   0,   0,   0,   0,   0,   0,   0, 
-          0,   0,   0,   0,   0,   0,   0,   0, 
-          0, 128, 128,   0,   0, 128, 128, 128, 
-        128, 128,   0, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128,   0,   0, 128,   0, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128,   0, 128,   0, 128, 
-          0, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128,   0, 128, 128,   0, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
-        128, 128, 128, 128, 128, 128, 128, 128, 
+      static const unsigned char yybm[256] = {
+          0,  64,  64,  64,  64,  64,  64,  64,
+         64,  64,   0,  64,  64,   0,  64,  64,
+         64,  64,  64,  64,  64,  64,  64,  64,
+         64,  64,  64,  64,  64,  64,  64,  64,
+         64,  96,  96,  64,  64,  96,  96,  96,
+         96,  96,  64,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  64,  64,  96,  64,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96, 128,  96,  64,  96,
+         64,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  64,  96,  96,  64,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96,
+         96,  96,  96,  96,  96,  96,  96,  96
       };
       yych = *in;
-      if (yybm[0+yych] & 128) {
-        goto yy5;
-      }
+      if (yybm[0+yych] & 32) goto yy5;
       if (yych <= '\r') {
         if (yych <= '\t') {
           if (yych >= 0x01) goto yy1;
@@ -117,11 +115,12 @@ bool DepfileParser::Parse(string* content, string* err) {
         }
       } else {
         if (yych <= '$') {
-          if (yych <= '#') goto yy1;
-          goto yy7;
+          if (yych <= ' ') goto yy1;
+          if (yych <= '#') goto yy7;
+          goto yy9;
         } else {
           if (yych <= '>') goto yy1;
-          if (yych <= '\\') goto yy8;
+          if (yych <= '\\') goto yy10;
           goto yy1;
         }
       }
@@ -150,9 +149,7 @@ yy4:
       goto yy2;
 yy5:
       yych = *++in;
-      if (yybm[0+yych] & 128) {
-        goto yy5;
-      }
+      if (yybm[0+yych] & 32) goto yy5;
 yy6:
       {
         // Got a span of plain text.
@@ -165,52 +162,67 @@ yy6:
       }
 yy7:
       yych = *++in;
-      if (yych == '$') goto yy9;
-      goto yy2;
+      if (yybm[0+yych] & 64) goto yy7;
+      if (yych >= 0x0E) goto yy11;
 yy8:
+      {
+        // A comment ignores the rest of the non-escaped line.
+        break;
+      }
+yy9:
+      yych = *++in;
+      if (yych == '$') goto yy12;
+      goto yy2;
+yy10:
       yych = *(yymarker = ++in);
       if (yych <= ' ') {
         if (yych <= '\n') {
           if (yych <= 0x00) goto yy2;
-          if (yych <= '\t') goto yy10;
-          goto yy11;
+          if (yych <= '\t') goto yy13;
+          goto yy14;
         } else {
-          if (yych == '\r') goto yy12;
-          if (yych <= 0x1F) goto yy10;
-          goto yy13;
+          if (yych == '\r') goto yy15;
+          if (yych <= 0x1F) goto yy13;
+          goto yy16;
         }
       } else {
         if (yych <= '9') {
-          if (yych == '#') goto yy14;
-          goto yy10;
+          if (yych == '#') goto yy17;
+          goto yy13;
         } else {
-          if (yych <= ':') goto yy15;
-          if (yych == '\\') goto yy17;
-          goto yy10;
+          if (yych <= ':') goto yy18;
+          if (yych == '\\') goto yy20;
+          goto yy13;
         }
       }
-yy9:
+yy11:
+      yych = *++in;
+      if (yybm[0+yych] & 128) goto yy11;
+      if (yych <= 0x00) goto yy8;
+      if (yych == '\r') goto yy21;
+      goto yy7;
+yy12:
       ++in;
       {
         // De-escape dollar character.
         *out++ = '$';
         continue;
       }
-yy10:
+yy13:
       ++in;
       goto yy6;
-yy11:
+yy14:
       ++in;
       {
         // A line continuation ends the current file name.
         break;
       }
-yy12:
+yy15:
       yych = *++in;
-      if (yych == '\n') goto yy11;
+      if (yych == '\n') goto yy14;
       in = yymarker;
       goto yy2;
-yy13:
+yy16:
       ++in;
       {
         // 2N+1 backslashes plus space -> N backslashes plus space.
@@ -222,7 +234,7 @@ yy13:
         *out++ = ' ';
         continue;
       }
-yy14:
+yy17:
       ++in;
       {
         // De-escape hash sign, but preserve other leading backslashes.
@@ -233,17 +245,17 @@ yy14:
         *out++ = '#';
         continue;
       }
-yy15:
+yy18:
       yych = *++in;
       if (yych <= '\f') {
-        if (yych <= 0x00) goto yy18;
-        if (yych <= 0x08) goto yy16;
-        if (yych <= '\n') goto yy18;
+        if (yych <= 0x00) goto yy22;
+        if (yych <= 0x08) goto yy19;
+        if (yych <= '\n') goto yy22;
       } else {
-        if (yych <= '\r') goto yy18;
-        if (yych == ' ') goto yy18;
+        if (yych <= '\r') goto yy22;
+        if (yych == ' ') goto yy22;
       }
-yy16:
+yy19:
       {
         // De-escape colon sign, but preserve other leading backslashes.
         // Regular expression uses lookahead to make sure that no whitespace
@@ -255,29 +267,35 @@ yy16:
         *out++ = ':';
         continue;
       }
-yy17:
+yy20:
       yych = *++in;
       if (yych <= ' ') {
         if (yych <= '\n') {
           if (yych <= 0x00) goto yy6;
-          if (yych <= '\t') goto yy10;
+          if (yych <= '\t') goto yy13;
           goto yy6;
         } else {
           if (yych == '\r') goto yy6;
-          if (yych <= 0x1F) goto yy10;
-          goto yy19;
+          if (yych <= 0x1F) goto yy13;
+          goto yy23;
         }
       } else {
         if (yych <= '9') {
-          if (yych == '#') goto yy14;
-          goto yy10;
+          if (yych == '#') goto yy17;
+          goto yy13;
         } else {
-          if (yych <= ':') goto yy15;
-          if (yych == '\\') goto yy20;
-          goto yy10;
+          if (yych <= ':') goto yy18;
+          if (yych == '\\') goto yy24;
+          goto yy13;
         }
       }
-yy18:
+yy21:
+      yych = *++in;
+      if (yybm[0+yych] & 128) goto yy11;
+      if (yych <= 0x00) goto yy8;
+      if (yych == '\r') goto yy8;
+      goto yy7;
+yy22:
       ++in;
       {
         // Backslash followed by : and whitespace.
@@ -291,7 +309,7 @@ yy18:
           have_newline = true;
         break;
       }
-yy19:
+yy23:
       ++in;
       {
         // 2N backslashes plus space -> 2N backslashes, end of filename.
@@ -301,26 +319,26 @@ yy19:
         out += len - 1;
         break;
       }
-yy20:
+yy24:
       yych = *++in;
       if (yych <= ' ') {
         if (yych <= '\n') {
           if (yych <= 0x00) goto yy6;
-          if (yych <= '\t') goto yy10;
+          if (yych <= '\t') goto yy13;
           goto yy6;
         } else {
           if (yych == '\r') goto yy6;
-          if (yych <= 0x1F) goto yy10;
-          goto yy13;
+          if (yych <= 0x1F) goto yy13;
+          goto yy16;
         }
       } else {
         if (yych <= '9') {
-          if (yych == '#') goto yy14;
-          goto yy10;
+          if (yych == '#') goto yy17;
+          goto yy13;
         } else {
-          if (yych <= ':') goto yy15;
-          if (yych == '\\') goto yy17;
-          goto yy10;
+          if (yych <= ':') goto yy18;
+          if (yych == '\\') goto yy20;
+          goto yy13;
         }
       }
     }
